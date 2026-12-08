@@ -7,7 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-08
+
+### Changed
+- Logo and favicon lookup calls Attachable `images(per_page: 24, include_files: false)`, so it does not load file attachments or blobs. The list is remembered on the site root object. Later reads on that object reuse it while the attachment rows still point at the same recordables. Saving clears it. A direct-upload replace or a cleared mark loads the list again.
+- Replacing a mark prepares the new bytes with Attachable `DirectUpload.prepare_from_io!` and signs that blob for `attachable_upload`. Attachable 0.42 rejects a plain `ActiveStorage::Blob` signed id.
+- Require `recording_studio_attachable` `>= 0.42.2`, `< 1.0`. Development Gemfiles pin Attachable `~> 0.42` (`v0.42.3`). Flatpack stays `~> 0.2` and moves to `v0.2.22`, because Attachable 0.42.3 requires `flat_pack >= 0.2.22`.
 - Dummy app pins RS Users v0.41.0 and no longer pre-registers `users_update`.
+- Dummy app copies Attachable migration `20261125040000` (`rights_confirmed_at` and `rights_confirmed_by` on attachments).
+- Dummy app pins Puma `8.1.2` and `image_processing` `~> 2.0` (`2.3.1`). The lock also moves `net-ssh` to `7.3.10`, `rack-protection` to `4.2.2`, and `brakeman` to `8.1.1`. Bundler Audit and Brakeman flagged the previous versions.
+- `.ruby-version` is `3.3.14`. Brakeman 8.1.1 flags `3.3.13` for CVE-2026-132825.
+
+### Upgrade notes
+- Bump to `0.7.1`. This gem ships no new migration. Public methods are unchanged. Marks on the screen look the same.
+- Require Attachable `>= 0.42.2` (GitHub tag `v0.42.3`). Run Attachable's pending migrations, including `20261125040000_add_rights_confirmation_to_recording_studio_attachable_attachments`, if you have not.
+- Hosts need `flat_pack >= 0.2.22`. Attachable 0.42.3 will not resolve on an older Flatpack.
+- A forged upload signed id is refused with `signed_blob_id is invalid or expired. Prepare an upload first and use the signed_blob_id it returns.` Attachable 0.42 replaced the older `mismatched purpose` alert.
 
 ## [0.7.0] - 2026-11-19
 
@@ -235,7 +250,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Print the square mark with `recording_studio_site_square_logo` or `recording_studio_site_logo`. Print the wide mark with `recording_studio_site_wide_logo`. Print the tab icon with `recording_studio_site_favicon`. Do not depend on Attachable from other gems just for those marks.
 - Set `site_root_types` in the initializer. Do not add a YAML settings file.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_site_settings/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_site_settings/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/bowerbird-app/RecordingStudio_site_settings/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/bowerbird-app/RecordingStudio_site_settings/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/bowerbird-app/RecordingStudio_site_settings/compare/v0.5.7...v0.6.0
 [0.5.7]: https://github.com/bowerbird-app/RecordingStudio_site_settings/compare/v0.5.6...v0.5.7

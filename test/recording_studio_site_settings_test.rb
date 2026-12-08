@@ -5,7 +5,7 @@ require "test_helper"
 class RecordingStudioSiteSettingsTest < Minitest::Test
   def test_that_it_has_a_version_number
     refute_nil ::RecordingStudioSiteSettings::VERSION
-    assert_equal "0.7.0", ::RecordingStudioSiteSettings::VERSION
+    assert_equal "0.7.1", ::RecordingStudioSiteSettings::VERSION
   end
 
   def test_readme_is_the_public_product
@@ -38,11 +38,11 @@ class RecordingStudioSiteSettingsTest < Minitest::Test
     assert_includes gemspec, 'spec.add_dependency "recording_studio_accessible", ">= 0.44.0", "< 1.0"'
     refute_includes gemspec, 'spec.add_dependency "recording_studio_accessible", "~> 0.11"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_admin", ">= 2.16.0", "< 3.0"'
-    assert_includes gemspec, 'spec.add_dependency "recording_studio_attachable", ">= 0.28.0", "< 1.0"'
+    assert_includes gemspec, 'spec.add_dependency "recording_studio_attachable", ">= 0.42.2", "< 1.0"'
     [
       [readme, "recording_studio", "RecordingStudio", "v7.8.0", "~> 7.8"],
       [readme, "recording_studio_accessible", "RecordingStudio_accessible", "v0.58.0", "~> 0.58"],
-      [readme, "recording_studio_attachable", "RecordingStudio_attachable", "v0.34.0", "~> 0.34"],
+      [readme, "recording_studio_attachable", "RecordingStudio_attachable", "v0.42.3", "~> 0.42"],
       [readme, "recording_studio_metrics", "RecordingStudio_metrics", "v0.10.0", "~> 0.10"],
       [readme, "recording_studio_admin", "RecordingStudio_admin", "v2.20.0", "~> 2.20"],
       [readme, "recording_studio_api", "RecordingStudio_api", "v1.21.2", "~> 1.21"],
@@ -52,8 +52,8 @@ class RecordingStudioSiteSettingsTest < Minitest::Test
       [readme, "recording_studio_trashable", "RecordingStudio_trashable", "v1.3.0", "~> 1.3", "require: false"],
       [dummy_gemfile, "recording_studio", "RecordingStudio", "v7.8.0", "~> 7.8"],
       [dummy_gemfile, "recording_studio_accessible", "RecordingStudio_accessible", "v0.58.0", "~> 0.58"],
-      [dummy_gemfile, "recording_studio_attachable", "RecordingStudio_attachable", "v0.34.0", "~> 0.34"],
-      [dummy_gemfile, "flat_pack", "flatpack", "v0.2.0", "~> 0.2"],
+      [dummy_gemfile, "recording_studio_attachable", "RecordingStudio_attachable", "v0.42.3", "~> 0.42"],
+      [dummy_gemfile, "flat_pack", "flatpack", "v0.2.22", "~> 0.2"],
       [dummy_gemfile, "recording_studio_admin", "RecordingStudio_admin", "v2.20.0", "~> 2.20"],
       [dummy_gemfile, "recording_studio_logs", "RecordingStudio_logs", "v0.9.0", "~> 0.9", "require: false"],
       [dummy_gemfile, "recording_studio_metrics", "RecordingStudio_metrics", "v0.10.0", "~> 0.10"],
@@ -68,8 +68,8 @@ class RecordingStudioSiteSettingsTest < Minitest::Test
       source, gem_name, repo, tag, requirement, suffix = pin
       assert_includes source, pin_line(gem_name, repo, tag, requirement: requirement, suffix: suffix)
     end
-    assert_equal "3.3.13", ruby_version
-    assert_equal "3.3.13", dummy_ruby_version
+    assert_equal "3.3.14", ruby_version
+    assert_equal "3.3.14", dummy_ruby_version
     assert_match(
       %r{spec\.homepage\s+=\s+"https://github.com/bowerbird-app/RecordingStudio_site_settings"},
       gemspec
