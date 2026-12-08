@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Require `recording_studio_attachable` `>= 0.42.2`, `< 1.0`. Development Gemfiles pin Attachable `~> 0.42` (`v0.42.3`). Flatpack stays `~> 0.2` and moves to `v0.2.22`, because Attachable 0.42.3 requires `flat_pack >= 0.2.22`.
 - Dummy app pins RS Users v0.41.0 and no longer pre-registers `users_update`.
 - Dummy app copies Attachable migration `20261125040000` (`rights_confirmed_at` and `rights_confirmed_by` on attachments).
+- Dummy app pins Puma `8.1.2` and `image_processing` `~> 2.0` (`2.3.1`). The lock also moves `net-ssh` to `7.3.10`, `rack-protection` to `4.2.2`, and `brakeman` to `8.1.1`. Bundler Audit and Brakeman flagged the previous versions.
+- `.ruby-version` is `3.3.14`. Brakeman 8.1.1 flags `3.3.13` for CVE-2026-132825.
 
 ### Upgrade notes
 - Bump to `0.7.1`. This gem ships no new migration. Public methods are unchanged. Marks on the screen look the same.

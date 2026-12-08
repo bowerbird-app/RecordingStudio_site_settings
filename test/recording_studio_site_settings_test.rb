@@ -68,8 +68,8 @@ class RecordingStudioSiteSettingsTest < Minitest::Test
       source, gem_name, repo, tag, requirement, suffix = pin
       assert_includes source, pin_line(gem_name, repo, tag, requirement: requirement, suffix: suffix)
     end
-    assert_equal "3.3.13", ruby_version
-    assert_equal "3.3.13", dummy_ruby_version
+    assert_equal "3.3.14", ruby_version
+    assert_equal "3.3.14", dummy_ruby_version
     assert_match(
       %r{spec\.homepage\s+=\s+"https://github.com/bowerbird-app/RecordingStudio_site_settings"},
       gemspec

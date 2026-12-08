@@ -21,7 +21,7 @@ gem "devise"
 gem "rails", "~> 8.1.1"
 gem "propshaft"
 gem "pg", "~> 1.1"
-gem "puma", "8.1.1"
+gem "puma", "8.1.2"
 gem "msgpack", ">= 1.8.7"
 gem "importmap-rails"
 gem "turbo-rails"
@@ -44,7 +44,7 @@ gem "kamal", require: false
 
 gem "thruster", require: false
 
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
 
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
