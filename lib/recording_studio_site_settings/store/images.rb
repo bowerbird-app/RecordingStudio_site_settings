@@ -10,6 +10,9 @@ module RecordingStudioSiteSettings
       FAVICON_SLOT = "favicon"
       LOGO_SLOT = SQUARE_LOGO_SLOT
 
+      # Instance variable on the root recording the request already holds.
+      IMAGE_LIST = :@recording_studio_site_settings_images
+
       IMAGE_SLOTS = {
         SQUARE_LOGO_SLOT => {
           io: %i[square_logo_io logo_io],
@@ -45,11 +48,11 @@ module RecordingStudioSiteSettings
       end
 
       def square_logo_recording_for(root_recording)
-        named_image(Store.recording_for(root_recording), SQUARE_LOGO_SLOT)
+        named_image_in(remembered_images(root_recording), SQUARE_LOGO_SLOT)
       end
 
       def wide_logo_recording_for(root_recording)
-        named_image(Store.recording_for(root_recording), WIDE_LOGO_SLOT)
+        named_image_in(remembered_images(root_recording), WIDE_LOGO_SLOT)
       end
 
       def logo_recording_for(root_recording)
@@ -57,24 +60,36 @@ module RecordingStudioSiteSettings
       end
 
       def favicon_recording_for(root_recording)
-        named_image(Store.recording_for(root_recording), FAVICON_SLOT)
+        named_image_in(remembered_images(root_recording), FAVICON_SLOT)
       end
 
       def attach_named_image!(parent_recording, actor:, slot:, **file)
-        existing = named_image(parent_recording, slot)
-        return replace_image!(existing, actor:, **file) if existing.present?
-
-        import_image!(parent_recording, actor:, slot:, **file)
+        ImageWrites.attach_named_image!(parent_recording, actor:, slot:, **file)
       end
 
       def named_image(parent_recording, slot)
-        images_for(parent_recording).find { |recording| image_slot_name(recording).casecmp?(slot) }
+        named_image_in(images_for(parent_recording), slot)
+      end
+
+      def forget_image_list!(recording)
+        return if recording.blank?
+        return unless recording.instance_variable_defined?(IMAGE_LIST)
+
+        recording.remove_instance_variable(IMAGE_LIST)
+      end
+
+      def remembered_images(root_recording)
+        ImageList.fetch(root_recording)
       end
 
       def images_for(parent_recording)
         return [] if parent_recording.blank? || !parent_recording.respond_to?(:images)
 
-        Array(parent_recording.images(per_page: 24))
+        Array(parent_recording.images(per_page: 24, include_files: false))
+      end
+
+      def named_image_in(recordings, slot)
+        recordings.find { |recording| image_slot_name(recording).casecmp?(slot) }
       end
 
       def image_slot_name(recording)
@@ -83,29 +98,6 @@ module RecordingStudioSiteSettings
 
       def mark_for(attachment, variant:)
         Logo.new(attachment, preview_url_for(attachment, variant), filename_for(attachment))
-      end
-
-      def replace_image!(existing, actor:, **file)
-        blob = ActiveStorage::Blob.create_and_upload!(
-          io: file.fetch(:io),
-          filename: file.fetch(:filename),
-          content_type: file.fetch(:content_type)
-        )
-        existing.replace_attachment_file(signed_blob_id: blob.signed_id, actor: actor)
-      end
-
-      def import_image!(parent_recording, actor:, slot:, **file)
-        result = RecordingStudioAttachable::Services::ImportAttachment.call(
-          parent_recording: parent_recording,
-          io: file.fetch(:io),
-          filename: file.fetch(:filename),
-          content_type: file.fetch(:content_type),
-          actor: actor,
-          name: slot
-        )
-        raise result.error if result.failure?
-
-        result.value
       end
 
       def preview_url_for(attachment_recording, variant)
@@ -125,3 +117,6 @@ module RecordingStudioSiteSettings
     end
   end
 end
+
+require "recording_studio_site_settings/store/image_list"
+require "recording_studio_site_settings/store/image_writes"

@@ -40,20 +40,37 @@ module RecordingStudioSiteSettings
     end
 
     def render_site_settings_file_button(parent_recording, slot:, return_to:)
-      attachment = site_settings_slot_recording(parent_recording, slot)
-      locals = RecordingStudioAttachable::AttachmentFileButton.locals(
-        recording: parent_recording,
-        return_to: return_to,
-        target: "site-#{slot.to_s.tr('_', '-')}"
-      ).merge(attachment_recording: attachment, mark_name: slot.to_s)
-
-      render partial: "recording_studio_site_settings/admin/settings/mark_file_button", locals: locals
+      render partial: "recording_studio_site_settings/admin/settings/mark_file_button",
+             locals: mark_file_button_locals(parent_recording, slot:, return_to:)
     end
 
     private
 
+    # AttachmentFileButton.locals loads the first child and its file. This button already
+    # has the slot recording, so build the same locals without that query.
+    def mark_file_button_locals(parent_recording, slot:, return_to:)
+      button = RecordingStudioAttachable::AttachmentFileButton
+      button.configuration_locals(parent_recording).merge(
+        recording: parent_recording,
+        attachment_recording: site_settings_slot_recording(parent_recording, slot),
+        **mark_file_button_upload(button, slot, return_to)
+      )
+    end
+
+    def mark_file_button_upload(button, slot, return_to)
+      {
+        return_to: return_to,
+        redirect_params: button.redirect_params(return_to: return_to),
+        turbo_frame_target: "site-#{slot.to_s.tr('_', '-')}",
+        add_label: button::DEFAULT_ADD_LABEL,
+        change_label: button::DEFAULT_CHANGE_LABEL,
+        presentation: button.presentation_for(nil),
+        mark_name: slot.to_s
+      }
+    end
+
     def site_settings_slot_recording(parent_recording, slot)
-      root = parent_recording&.root_recording || parent_recording
+      root = site_settings_root_for_images(parent_recording)
       case slot.to_s
       when RecordingStudioSiteSettings::Store::SQUARE_LOGO_SLOT,
            RecordingStudioSiteSettings::Store::LOGO_SLOT
@@ -63,6 +80,32 @@ module RecordingStudioSiteSettings
       when RecordingStudioSiteSettings::Store::FAVICON_SLOT
         RecordingStudioSiteSettings.favicon_recording_for(root)
       end
+    end
+
+    def site_settings_root_for_images(parent_recording)
+      return if parent_recording.blank?
+
+      remembered = site_settings_remembered_root
+      return remembered if site_settings_same_root?(parent_recording, remembered)
+
+      parent_recording.root_recording || parent_recording
+    end
+
+    def site_settings_remembered_root
+      return @site_root if @site_root.present?
+
+      holder = controller if respond_to?(:controller)
+      return unless holder&.instance_variable_defined?(RecordingStudioSiteSettings::Store::SITE_ROOT_MEMORY)
+
+      holder.instance_variable_get(RecordingStudioSiteSettings::Store::SITE_ROOT_MEMORY)
+    end
+
+    def site_settings_same_root?(parent_recording, root)
+      return false if root.blank?
+
+      parent_recording.equal?(root) ||
+        parent_recording.id == root.id ||
+        parent_recording.root_recording_id == root.id
     end
   end
 end

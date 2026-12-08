@@ -432,7 +432,7 @@ class SiteSettingsAdminTest < ActionDispatch::IntegrationTest
     ), params: { attachment: { signed_blob_id: forged.signed_id } }
 
     assert_redirected_to settings_path
-    assert_equal "mismatched purpose", flash[:alert]
+    assert_equal RecordingStudioAttachable::DirectUpload::SIGNED_BLOB_INVALID, flash[:alert]
     assert_equal "wide-logo.png", RecordingStudioSiteSettings.square_logo_recording_for(@site_root).recordable.original_filename
     assert_equal 0, RecordingStudioAttachable::DirectUpload.pending_count(recording, @admin)
   end

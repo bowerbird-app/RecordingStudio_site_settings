@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "recording_studio_site_settings/store/images"
+require "recording_studio_site_settings/store/site_root"
 
 module RecordingStudioSiteSettings
   RECORDABLE_TYPE = "RecordingStudioSiteSettings::SiteSetting"
@@ -13,6 +14,7 @@ module RecordingStudioSiteSettings
     FAVICON_SLOT = Images::FAVICON_SLOT
     LOGO_SLOT = Images::LOGO_SLOT
     IMAGE_SLOTS = Images::IMAGE_SLOTS
+    SITE_ROOT_MEMORY = SiteRoot::SITE_ROOT_MEMORY
 
     def square_logo_for(...) = Images.square_logo_for(...)
     def wide_logo_for(...) = Images.wide_logo_for(...)
@@ -49,6 +51,8 @@ module RecordingStudioSiteSettings
       revise_name!(recording, name: name, actor: actor)
       update_images!(recording, actor: actor, clear: Array(clear).map(&:to_s), file: file)
       recording.reload
+    ensure
+      Images.forget_image_list!(root_recording)
     end
 
     def update_images!(recording, actor:, clear:, file:)
@@ -85,16 +89,9 @@ module RecordingStudioSiteSettings
       keys.lazy.map { |key| file[key] }.find(&:present?)
     end
 
-    def site_root?(recording)
-      return false if recording.blank?
+    def site_root?(recording) = SiteRoot.site_root?(recording)
 
-      type_name = RecordingStudio.recordable_type_name(recording.recordable)
-      Array(RecordingStudioSiteSettings.configuration.site_root_types).include?(type_name)
-    end
-
-    def site_root_for(context)
-      RecordingStudioSiteSettings.configuration.site_root_resolver.call(context)
-    end
+    def site_root_for(context) = SiteRoot.site_root_for(context)
 
     def authorize_write!(root_recording, actor)
       allowed = RecordingStudioAccessible.authorized?(actor:, recording: root_recording, role: :edit)
