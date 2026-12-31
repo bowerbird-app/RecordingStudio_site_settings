@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_040000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_000006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -41,6 +41,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_040000) do
     t.uuid "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "admin_home_widgets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "surface_key", null: false
+    t.string "widget_key", null: false
+    t.string "section_key", null: false
+    t.string "screen_key"
+    t.string "source", null: false
+    t.string "view_variant"
+    t.jsonb "params", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["surface_key"], name: "index_admin_home_widgets_on_surface_key"
   end
 
   create_table "admin_roots", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -219,6 +232,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_040000) do
     t.integer "status_code", null: false
     t.datetime "updated_at", null: false
     t.string "user_agent"
+    t.datetime "arrived_at", default: -> { "clock_timestamp()" }
+    t.integer "latency_bucket_ms"
     t.index ["api_client_id", "occurred_at"], name: "index_rs_api_request_logs_on_client_and_time"
     t.index ["api_credential_id", "occurred_at"], name: "index_rs_api_request_logs_on_credential_and_time"
     t.index ["api_key", "occurred_at"], name: "index_rs_api_request_logs_on_api_and_time"
@@ -250,9 +265,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_040000) do
     t.uuid "root_recording_id"
     t.datetime "rights_confirmed_at"
     t.string "rights_confirmed_by"
+    t.string "slot"
     t.index ["attachment_kind", "content_type"], name: "idx_rs_attachable_kind_type"
     t.index ["attachment_kind"], name: "idx_on_attachment_kind_d683071625"
     t.index ["root_recording_id"], name: "index_rs_attachable_attachments_on_root_recording_id"
+    t.index ["slot"], name: "index_rs_attachable_attachments_on_slot"
   end
 
   create_table "recording_studio_attachable_libraries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -286,6 +303,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_040000) do
     t.index ["action", "occurred_at"], name: "index_rs_events_on_action_and_occurred_at"
     t.index ["actor_type", "actor_id", "occurred_at"], name: "index_rs_events_on_actor_and_occurred_at"
     t.index ["impersonator_type", "impersonator_id", "occurred_at"], name: "index_rs_events_on_impersonator_and_occurred_at"
+    t.index ["occurred_at", "created_at", "id"], name: "index_rs_events_on_timeline", order: :desc
     t.index ["recording_id", "idempotency_key"], name: "index_recording_studio_events_on_recording_and_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
     t.index ["recording_id", "occurred_at", "created_at"], name: "index_rs_events_on_recording_and_timeline", order: { occurred_at: :desc, created_at: :desc }
     t.index ["recording_id"], name: "index_recording_studio_events_on_recording_id"
@@ -297,20 +315,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_040000) do
     t.uuid "parent_recording_id"
     t.uuid "recordable_id", null: false
     t.string "recordable_type", null: false
-    t.uuid "root_recording_id"
+    t.uuid "root_recording_id", null: false
     t.datetime "trashed_at"
     t.datetime "updated_at", null: false
     t.datetime "purge_at"
+    t.boolean "trash_root", default: false, null: false
+    t.integer "recording_studio_orderable_position"
+    t.index ["id", "root_recording_id"], name: "index_rs_recordings_on_id_and_root", unique: true
+    t.index ["parent_recording_id", "recording_studio_orderable_position"], name: "idx_rs_recordings_orderable_sibling_position"
     t.index ["parent_recording_id"], name: "idx_rs_attachable_parent_active", where: "(((recordable_type)::text = 'RecordingStudioAttachable::Attachment'::text) AND (trashed_at IS NULL))"
     t.index ["parent_recording_id"], name: "index_recording_studio_recordings_on_parent_recording_id"
     t.index ["purge_at"], name: "idx_rs_recordings_due_purge_at", where: "(trashed_at IS NOT NULL)"
     t.index ["recordable_type", "recordable_id", "parent_recording_id", "trashed_at"], name: "index_recording_studio_recordings_on_recordable_parent_trashed"
     t.index ["recordable_type", "recordable_id"], name: "index_recording_studio_recordings_on_recordable"
     t.index ["recordable_type", "recordable_id"], name: "index_rs_unique_root_recording_per_recordable", unique: true, where: "(parent_recording_id IS NULL)"
+    t.index ["root_recording_id", "created_at", "id"], name: "index_rs_recordings_on_root_created_at_id", order: { created_at: :desc, id: :desc }
     t.index ["root_recording_id", "parent_recording_id"], name: "index_rs_recordings_on_root_and_parent"
+    t.index ["root_recording_id", "recordable_type", "created_at", "id"], name: "index_rs_recordings_on_root_type_created_at_id", order: { created_at: :desc, id: :desc }
     t.index ["root_recording_id", "recordable_type", "recordable_id"], name: "index_rs_recordings_on_root_and_recordable"
     t.index ["root_recording_id"], name: "idx_rs_attachable_root_active", where: "(((recordable_type)::text = 'RecordingStudioAttachable::Attachment'::text) AND (trashed_at IS NULL))"
-    t.index ["root_recording_id"], name: "index_rs_recordings_on_root_recording"
+    t.index ["trashed_at", "trash_root"], name: "idx_rs_recordings_trashed_at_trash_root"
+    t.check_constraint "parent_recording_id IS NOT NULL OR root_recording_id = id", name: "chk_rs_recordings_parentless_own_root"
   end
 
   create_table "recording_studio_root_switchable_selections", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -335,6 +360,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_040000) do
   create_table "recording_studio_site_settings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name", null: false
+  end
+
+  create_table "recording_studio_trashable_retention_settings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "recording_id", null: false
+    t.integer "purge_after_days"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recording_id"], name: "idx_rs_trashable_retention_on_recording", unique: true
   end
 
   create_table "recording_studio_user_identities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -362,8 +395,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_040000) do
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
     t.datetime "verified_at"
+    t.string "target_email"
     t.index ["expires_at"], name: "index_recording_studio_user_otp_challenges_on_expires_at"
     t.index ["user_id", "purpose"], name: "idx_on_user_id_purpose_2b7c2a59c4"
+    t.index ["user_id", "purpose"], name: "index_rs_user_otp_challenges_open_purpose", unique: true, where: "((consumed_at IS NULL) AND (revoked_at IS NULL))"
     t.index ["user_id"], name: "index_recording_studio_user_otp_challenges_on_user_id"
   end
 
@@ -385,6 +420,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_040000) do
     t.string "last_name"
     t.string "time_zone", default: "UTC"
     t.uuid "user_id", null: false
+    t.text "description"
+    t.string "phone_country", limit: 2
+    t.string "phone_number"
+    t.boolean "show_phone_number", default: false, null: false
     t.index ["user_id"], name: "index_recording_studio_user_profiles_on_user_id"
   end
 
@@ -422,8 +461,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_040000) do
     t.string "reset_password_token"
     t.string "unconfirmed_email"
     t.datetime "updated_at", null: false
+    t.jsonb "pending_profile_attributes"
+    t.datetime "invited_at"
+    t.string "remember_token"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["remember_token"], name: "index_users_on_remember_token", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.check_constraint "registered_with::text = ANY (ARRAY['password'::character varying::text, 'otp'::character varying::text])", name: "users_registered_with_check"
   end
@@ -443,6 +486,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_040000) do
   add_foreign_key "recording_studio_events", "recording_studio_recordings", column: "root_recording_id"
   add_foreign_key "recording_studio_recordings", "recording_studio_recordings", column: "parent_recording_id"
   add_foreign_key "recording_studio_recordings", "recording_studio_recordings", column: "root_recording_id"
+  add_foreign_key "recording_studio_recordings", "recording_studio_recordings", column: ["parent_recording_id", "root_recording_id"], primary_key: ["id", "root_recording_id"], name: "fk_rs_recordings_on_parent_and_root", deferrable: :deferred
+  add_foreign_key "recording_studio_trashable_retention_settings", "recording_studio_recordings", column: "recording_id"
   add_foreign_key "recording_studio_user_identities", "users"
   add_foreign_key "recording_studio_user_otp_challenges", "users"
   add_foreign_key "recording_studio_user_password_failures", "users"

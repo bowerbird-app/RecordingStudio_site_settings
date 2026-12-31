@@ -523,7 +523,7 @@ class SiteSettingsOperationsApiTest < ActionDispatch::IntegrationTest
     with_open_access_management do
       result = RecordingStudioApi::Services::ProvisionApiClient.call(
         access_point_recording: access_point, manager_actor: @staff, role: role,
-        name: "#{name} #{SecureRandom.hex(4)}", api: :operations
+        name: "#{name} #{SecureRandom.hex(4)}"
       )
       raise result.error unless result.success?
 
