@@ -5,7 +5,7 @@ require "test_helper"
 class RecordingStudioSiteSettingsTest < Minitest::Test
   def test_that_it_has_a_version_number
     refute_nil ::RecordingStudioSiteSettings::VERSION
-    assert_equal "0.7.1", ::RecordingStudioSiteSettings::VERSION
+    assert_equal "0.8.0", ::RecordingStudioSiteSettings::VERSION
   end
 
   def test_readme_is_the_public_product
@@ -40,30 +40,31 @@ class RecordingStudioSiteSettingsTest < Minitest::Test
     assert_includes gemspec, 'spec.add_dependency "recording_studio_admin", ">= 2.16.0", "< 3.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_attachable", ">= 0.42.2", "< 1.0"'
     [
-      [readme, "recording_studio", "RecordingStudio", "v7.8.0", "~> 7.8"],
-      [readme, "recording_studio_accessible", "RecordingStudio_accessible", "v0.58.0", "~> 0.58"],
-      [readme, "recording_studio_attachable", "RecordingStudio_attachable", "v0.42.3", "~> 0.42"],
-      [readme, "recording_studio_metrics", "RecordingStudio_metrics", "v0.10.0", "~> 0.10"],
-      [readme, "recording_studio_admin", "RecordingStudio_admin", "v2.20.0", "~> 2.20"],
-      [readme, "recording_studio_api", "RecordingStudio_api", "v1.21.2", "~> 1.21"],
-      [readme, "recording_studio_icons", "RecordingStudio_icons", "v0.5.0", "~> 0.5"],
-      [readme, "recording_studio_moveable", "RecordingStudio_moveable", "v6.1.0", "~> 6.1"],
-      [readme, "recording_studio_logs", "RecordingStudio_logs", "v0.9.0", "~> 0.9", "require: false"],
-      [readme, "recording_studio_trashable", "RecordingStudio_trashable", "v1.3.0", "~> 1.3", "require: false"],
-      [dummy_gemfile, "recording_studio", "RecordingStudio", "v7.8.0", "~> 7.8"],
-      [dummy_gemfile, "recording_studio_accessible", "RecordingStudio_accessible", "v0.58.0", "~> 0.58"],
-      [dummy_gemfile, "recording_studio_attachable", "RecordingStudio_attachable", "v0.42.3", "~> 0.42"],
-      [dummy_gemfile, "flat_pack", "flatpack", "v0.2.22", "~> 0.2"],
-      [dummy_gemfile, "recording_studio_admin", "RecordingStudio_admin", "v2.20.0", "~> 2.20"],
-      [dummy_gemfile, "recording_studio_logs", "RecordingStudio_logs", "v0.9.0", "~> 0.9", "require: false"],
-      [dummy_gemfile, "recording_studio_metrics", "RecordingStudio_metrics", "v0.10.0", "~> 0.10"],
-      [dummy_gemfile, "recording_studio_moveable", "RecordingStudio_moveable", "v6.1.0", "~> 6.1"],
-      [dummy_gemfile, "recording_studio_api", "RecordingStudio_api", "v1.21.2", "~> 1.21"],
-      [dummy_gemfile, "recording_studio_icons", "RecordingStudio_icons", "v0.5.0", "~> 0.5"],
-      [dummy_gemfile, "recording_studio_cache", "RecordingStudio_cache", "v0.8.0", "~> 0.8"],
-      [dummy_gemfile, "recording_studio_user", "RecordingStudio_users", "v0.41.0", "~> 0.41"],
-      [dummy_gemfile, "recording_studio_trashable", "RecordingStudio_trashable", "v1.3.0", "~> 1.3", "require: false"],
-      [dummy_gemfile, "recording_studio_root_switchable", "RecordingStudio_root_switchable", "v0.17.0", "~> 0.17"]
+      [readme, "recording_studio", "RecordingStudio", "v7.17.0", "~> 7.17"],
+      [readme, "recording_studio_accessible", "RecordingStudio_accessible", "v0.71.0", "~> 0.71"],
+      [readme, "recording_studio_attachable", "RecordingStudio_attachable", "v0.50.0", "~> 0.50"],
+      [readme, "recording_studio_metrics", "RecordingStudio_metrics", "v0.12.0", "~> 0.12"],
+      [readme, "recording_studio_admin", "RecordingStudio_admin", "v2.35.0", "~> 2.35"],
+      [readme, "recording_studio_api", "RecordingStudio_api", "v1.34.0", "~> 1.34"],
+      [readme, "recording_studio_icons", "RecordingStudio_icons", "v0.6.0", "~> 0.6"],
+      [readme, "recording_studio_moveable", "RecordingStudio_moveable", "v6.2.0", "~> 6.2"],
+      [readme, "recording_studio_logs", "RecordingStudio_logs", "v0.10.0", "~> 0.10", "require: false"],
+      [readme, "recording_studio_trashable", "RecordingStudio_trashable", "v1.4.0", "~> 1.4", "require: false"],
+      [dummy_gemfile, "recording_studio", "RecordingStudio", "v7.17.0", "~> 7.17"],
+      [dummy_gemfile, "recording_studio_accessible", "RecordingStudio_accessible", "v0.71.0", "~> 0.71"],
+      [dummy_gemfile, "recording_studio_attachable", "RecordingStudio_attachable", "v0.50.0", "~> 0.50"],
+      [dummy_gemfile, "flat_pack", "flatpack", "v0.5.42", "~> 0.5"],
+      [dummy_gemfile, "recording_studio_admin", "RecordingStudio_admin", "v2.35.0", "~> 2.35"],
+      [dummy_gemfile, "recording_studio_logs", "RecordingStudio_logs", "v0.10.0", "~> 0.10", "require: false"],
+      [dummy_gemfile, "recording_studio_metrics", "RecordingStudio_metrics", "v0.12.0", "~> 0.12"],
+      [dummy_gemfile, "recording_studio_moveable", "RecordingStudio_moveable", "v6.2.0", "~> 6.2"],
+      [dummy_gemfile, "recording_studio_api", "RecordingStudio_api", "v1.34.0", "~> 1.34"],
+      [dummy_gemfile, "recording_studio_icons", "RecordingStudio_icons", "v0.6.0", "~> 0.6"],
+      [dummy_gemfile, "recording_studio_cache", "RecordingStudio_cache", "v0.11.0", "~> 0.11"],
+      [dummy_gemfile, "recording_studio_user", "RecordingStudio_users", "v0.59.0", "~> 0.59"],
+      [dummy_gemfile, "recording_studio_trashable", "RecordingStudio_trashable", "v1.4.0", "~> 1.4", "require: false"],
+      [dummy_gemfile, "recording_studio_root_switchable", "RecordingStudio_root_switchable", "v0.23.0", "~> 0.23"],
+      [dummy_gemfile, "recording_studio_orderable", "RecordingStudio_orderable", "v0.13.0", "~> 0.13"]
     ].each do |pin|
       source, gem_name, repo, tag, requirement, suffix = pin
       assert_includes source, pin_line(gem_name, repo, tag, requirement: requirement, suffix: suffix)

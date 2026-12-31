@@ -6,6 +6,7 @@ RecordingStudio.configure do |config|
     "Folder",
     "Page",
     "AdminRoot",
+    "AdminHomeWidget",
     "RecordingStudioUser::People",
     "RecordingStudioUser::Profile",
     "RecordingStudioSiteSettings::SiteSetting",

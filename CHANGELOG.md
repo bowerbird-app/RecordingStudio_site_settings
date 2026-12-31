@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-31
+
+### Changed
+- Development Gemfiles pin Recording Studio `~> 7.17` (`v7.17.0`), Flatpack `~> 0.5` (`v0.5.42`), Accessible `~> 0.71` (`v0.71.0`), Admin `~> 2.35` (`v2.35.0`), API `~> 1.34` (`v1.34.0`), Attachable `~> 0.50` (`v0.50.0`), Icons `~> 0.6` (`v0.6.0`), Logs `~> 0.10` (`v0.10.0`), Metrics `~> 0.12` (`v0.12.0`), Moveable `~> 6.2` (`v6.2.0`), Trashable `~> 1.4` (`v1.4.0`), and Orderable `~> 0.13` (`v0.13.0`). Dummy also pins Cache `~> 0.11` (`v0.11.0`), Root Switchable `~> 0.23` (`v0.23.0`), and Users `~> 0.59` (`v0.59.0`). These are development and test dependencies. Gemspec runtime floors are unchanged.
+- Dummy API config sets `root_type` and drops `api_management_authorization_required`. Dummy Admin drops `root_section`. Dummy adds `AdminHomeWidget`, Orderable on the admin root, and the Trashable, Orderable, Attachable slot, Users, Core, and API migrations those tags need.
+- Dummy Puma pin loosens from `8.1.2` to `~> 8.2` so the lock can take Puma `8.2.1`.
+- Security: lockfile-only dependency updates (root: bcrypt 3.1.22, crass 1.0.10, debug 1.13.3, devise 5.0.4, nokogiri 1.20.0, puma 8.2.1, rdoc 8.2.0, simplecov 1.3.3; dummy: bootsnap 1.27.1, crass 1.0.10, debug 1.13.3, jwt 3.6.0, kamal 2.13.0, msgpack 1.8.8, net-ssh 7.3.11, nokogiri 1.20.0, omniauth 2.4.3, puma 8.2.1, rdoc 8.2.0).
+
+### Upgrade notes
+- Bump to `0.8.0`. This gem ships no new migration. Public methods are unchanged.
+- Hosts that copy the development pin set should use the tags above, including Flatpack `v0.5.42` and Orderable `v0.13.0` when Admin is loaded.
+- Hosts on API `1.26` or newer need `config.root_type` and must not set `api_management_authorization_required`.
+- Hosts on Admin `2.33` or newer need Orderable, Trashable `trash_root` / `purge_at`, and an `AdminHomeWidget` recordable. Drop `root_section` from `recording_studio_admin_for`.
+- Hosts on Attachable `0.46` need the `slot` column on attachments.
+
 ## [0.7.1] - 2026-12-08
 
 ### Changed
@@ -250,7 +265,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Print the square mark with `recording_studio_site_square_logo` or `recording_studio_site_logo`. Print the wide mark with `recording_studio_site_wide_logo`. Print the tab icon with `recording_studio_site_favicon`. Do not depend on Attachable from other gems just for those marks.
 - Set `site_root_types` in the initializer. Do not add a YAML settings file.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_site_settings/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_site_settings/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/bowerbird-app/RecordingStudio_site_settings/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/bowerbird-app/RecordingStudio_site_settings/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/bowerbird-app/RecordingStudio_site_settings/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/bowerbird-app/RecordingStudio_site_settings/compare/v0.5.7...v0.6.0
